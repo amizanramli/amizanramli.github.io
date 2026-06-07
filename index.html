@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amizan Azim | Web Scraping Portfolio</title>
+  <style>
+    :root {
+      --blue-dark: #0d2b55;
+      --blue-mid: #1a4a8a;
+      --blue-light: #2e6bbf;
+      --blue-accent: #4a90d9;
+      --white: #ffffff;
+      --off-white: #f4f7fb;
+      --gray-100: #e8edf4;
+      --gray-300: #c8d6e8;
+      --gray-400: #8a99b0;
+      --gray-700: #3d4f6a;
+      --text: #1c2b3a;
+      --green: #1a7a4a;
+      --green-bg: #e8f5ee;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--off-white); color: var(--text); line-height: 1.65; }
+
+    /* ── HERO ── */
+    header { background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--blue-light) 100%); color: var(--white); padding: 110px 24px 90px; text-align: center; }
+    header h1 { font-size: 3.4rem; font-weight: 800; letter-spacing: -1.5px; }
+    .subtitle { margin-top: 16px; font-size: 1.35rem; color: rgba(255,255,255,0.85); font-weight: 300; }
+    .header-tags { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .header-tags span { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.32); padding: 9px 22px; border-radius: 999px; font-size: 0.95rem; font-weight: 500; backdrop-filter: blur(6px); }
+
+    /* ── LAYOUT ── */
+    main { max-width: 1160px; margin: 0 auto; padding: 72px 28px 100px; }
+    section { margin-bottom: 80px; }
+    h2 { font-size: 2rem; font-weight: 800; color: var(--blue-dark); border-left: 8px solid var(--blue-accent); padding-left: 18px; margin-bottom: 36px; letter-spacing: -0.5px; }
+
+    /* ── STAT STRIP ── */
+    .stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; }
+    .stat-box { background: linear-gradient(135deg, var(--blue-dark), var(--blue-mid)); color: var(--white); border-radius: 18px; padding: 32px 24px; text-align: center; box-shadow: 0 8px 28px rgba(13,43,85,0.18); }
+    .stat-box .num { font-size: 2.8rem; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+    .stat-box .lbl { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.72); margin-top: 10px; }
+
+    /* ── PROJECT CARD ── */
+    .project-card { background: var(--white); border-radius: 22px; border: 1px solid var(--gray-100); box-shadow: 0 12px 40px rgba(13,43,85,0.1); overflow: hidden; margin-bottom: 44px; }
+    .card-header { background: linear-gradient(90deg, var(--blue-dark), var(--blue-mid)); color: var(--white); padding: 34px 36px 30px; }
+    .card-header h3 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+    .card-header p { font-size: 1rem; color: rgba(255,255,255,0.8); margin-top: 9px; }
+    .card-body { padding: 36px; }
+
+    /* ── META GRID ── */
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 30px; }
+    .meta-item { background: var(--off-white); border-radius: 14px; padding: 18px 20px; }
+    .meta-item .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gray-400); font-weight: 600; }
+    .meta-item .val { font-size: 1.3rem; font-weight: 800; color: var(--blue-dark); margin-top: 6px; }
+
+    /* ── BADGES ── */
+    .badges { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 24px; }
+    .badge { padding: 7px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .b-tiktok  { background: #010101; color: #fff; }
+    .b-fb      { background: #1877f2; color: #fff; }
+    .b-yt      { background: #ff0000; color: #fff; }
+    .b-reddit  { background: #ff4500; color: #fff; }
+    .b-bbc     { background: #bb1919; color: #fff; }
+    .b-fox     { background: #003087; color: #fff; }
+    .b-guardian{ background: #052962; color: #fff; }
+    .b-nyt     { background: #000; color: #fff; }
+    .b-wsj     { background: #c8102e; color: #fff; }
+    .b-ap      { background: #cc0000; color: #fff; }
+    .b-wapo    { background: #231f20; color: #fff; }
+    .b-cnbc    { background: #005594; color: #fff; }
+    .b-more    { background: var(--gray-100); color: var(--gray-700); }
+    .b-api     { background: #6c3baa; color: #fff; }
+    .b-streamlit { background: #ff4b4b; color: #fff; }
+
+    .card-body p.desc { font-size: 1.05rem; color: var(--gray-700); margin-bottom: 28px; line-height: 1.8; }
+
+    /* ── TABLES ── */
+    .section-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gray-400); font-weight: 700; margin-bottom: 12px; margin-top: 28px; }
+    .table-wrap { overflow-x: auto; margin-bottom: 6px; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead tr { background: var(--blue-dark); color: var(--white); }
+    thead th { padding: 14px 16px; text-align: left; font-weight: 700; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: var(--off-white); }
+    tbody td { padding: 12px 16px; color: var(--gray-700); vertical-align: top; }
+    .num-cell { font-weight: 700; color: var(--blue-mid); text-align: right; }
+    .trunc { max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    tfoot td { padding: 12px 16px; font-weight: 800; color: var(--blue-dark); background: var(--gray-100); }
+
+    /* ── DOWNLOAD BUTTON ── */
+    .dl-btn { display: inline-flex; align-items: center; gap: 9px; background: var(--blue-mid); color: var(--white); border: none; border-radius: 12px; padding: 14px 26px; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin: 18px 0 26px; transition: all 0.18s; box-shadow: 0 6px 18px rgba(26,74,138,0.28); }
+    .dl-btn:hover { background: var(--blue-dark); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(13,43,85,0.35); }
+    .dl-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+    /* ── TOOLS ── */
+    .tools-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .chip { background: var(--gray-100); color: var(--blue-dark); border: 1px solid var(--gray-300); padding: 8px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; }
+
+    /* ── TOOL CARDS ── */
+    .tool-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .tool-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: 18px; padding: 30px; box-shadow: 0 6px 22px rgba(13,43,85,0.07); transition: transform 0.18s, box-shadow 0.18s; }
+    .tool-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(13,43,85,0.14); }
+    .tool-card .tk-icon { font-size: 2.1rem; margin-bottom: 14px; }
+    .tool-card h4 { font-size: 1.12rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 9px; }
+    .tool-card p { font-size: 0.9rem; color: var(--gray-700); line-height: 1.65; }
+    .tool-card .tk-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .tk-chip { background: var(--off-white); border: 1px solid var(--gray-300); padding: 4px 12px; border-radius: 8px; font-size: 0.78rem; color: var(--gray-700); font-weight: 500; }
+
+    /* ── SKILLS GRID ── */
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
+    .skill-box { background: var(--white); border: 1px solid var(--gray-100); border-radius: 18px; padding: 28px 26px; box-shadow: 0 6px 22px rgba(13,43,85,0.07); }
+    .skill-box .sk-icon { font-size: 1.9rem; margin-bottom: 12px; }
+    .skill-box h4 { font-size: 1.08rem; color: var(--blue-dark); font-weight: 800; margin-bottom: 8px; }
+    .skill-box p { font-size: 0.9rem; color: var(--gray-700); line-height: 1.6; }
+
+    footer { text-align: center; padding: 44px 16px; background: var(--blue-dark); color: rgba(255,255,255,0.65); font-size: 0.92rem; }
+    footer a { color: var(--blue-accent); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HERO ════════════════════════════════════════════════════ -->
+<header>
+  <h1>Amizan Azim bin Ramli</h1>
+  <p class="subtitle">Web Scraping · Corpus Construction · Discourse Research</p>
+  <div class="header-tags">
+    <span>Python</span>
+    <span>BeautifulSoup · Scrapy</span>
+    <span>Selenium · Playwright</span>
+    <span>TikTok · Reddit · Facebook · YouTube APIs</span>
+    <span>Streamlit</span>
+    <span>NLP / Corpus Linguistics</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ ABOUT ═══════════════════════════════════════════════════ -->
+<section>
+  <h2>About</h2>
+  <p style="font-size:0.97rem;color:var(--gray-700);max-width:760px;">
+    I build end-to-end web scrapers and API pipelines for academic corpus research — collecting, cleaning, and structuring large-scale datasets from social media platforms and news outlets. My work spans custom Streamlit scraping tools, platform API integrations, and automated data pipelines, producing structured corpora used in discourse and linguistic analysis.
+  </p>
+</section>
+
+<!-- ═══ STATS ════════════════════════════════════════════════════ -->
+<section>
+  <h2>At a Glance</h2>
+  <div class="stat-strip">
+    <div class="stat-box"><div class="num">3</div><div class="lbl">Corpus Projects</div></div>
+    <div class="stat-box"><div class="num">4</div><div class="lbl">Social Platforms</div></div>
+    <div class="stat-box"><div class="num">12</div><div class="lbl">News Outlets</div></div>
+    <div class="stat-box"><div class="num">135K+</div><div class="lbl">Social Media Records</div></div>
+    <div class="stat-box"><div class="num">5,300+</div><div class="lbl">News Articles</div></div>
+    <div class="stat-box"><div class="num">6</div><div class="lbl">Scraper Tools Built</div></div>
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ═════════════════════════════════════════════════ -->
+<section>
+  <h2>Projects</h2>
+
+  <!-- ── PROJECT 1: HATE SPEECH ── -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Social Media Hate Speech &amp; Discourse Corpus</h3>
+      <p>Multi-platform comment collection across 4 social media platforms · 8 topic categories · Bilingual Malay/English · Malaysia</p>
+    </div>
+    <div class="card-body">
+
+      <div class="meta-grid">
+        <div class="meta-item"><div class="lbl">Total Records</div><div class="val">135,450+</div></div>
+        <div class="meta-item"><div class="lbl">Platforms</div><div class="val">4</div></div>
+        <div class="meta-item"><div class="lbl">Topic Categories</div><div class="val">8</div></div>
+        <div class="meta-item"><div class="lbl">Scraping Batches</div><div class="val">70+</div></div>
+        <div class="meta-item"><div class="lbl">Languages</div><div class="val">Malay · English</div></div>
+        <div class="meta-item"><div class="lbl">Format</div><div class="val">txt + xlsx (per post)</div></div>
+      </div>
+
+      <div class="badges">
+        <span class="badge b-tiktok">TikTok</span>
+        <span class="badge b-fb">Facebook</span>
+        <span class="badge b-yt">YouTube</span>
+        <span class="badge b-reddit">Reddit</span>
+      </div>
+
+      <p class="desc">
+        Scraped public comments and posts across TikTok, Facebook, YouTube, and Reddit on 8 distinct Malaysian socio-political topics — ranging from viral controversies to political discourse to social group representation. Each scraping run was saved as an individually numbered batch (raw text + structured format), then consolidated into a master database per platform and topic. The corpus captures organic code-switching between Malay and English. Each record is stored as a discrete file to support individual annotation workflows.
+      </p>
+
+      <div class="section-label">Dataset breakdown by topic &amp; platform</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Topic</th><th>Platform(s)</th><th>Batches</th><th class="num-cell">Records</th></tr></thead>
+          <tbody>
+            <tr><td>KK Mart controversy</td><td>TikTok</td><td>13</td><td class="num-cell">18,421</td></tr>
+            <tr><td>KK Mart controversy</td><td>Facebook</td><td>13</td><td class="num-cell">12,106</td></tr>
+            <tr><td>KK Mart controversy</td><td>YouTube</td><td>8</td><td class="num-cell">2,392</td></tr>
+            <tr><td>KK Mart controversy</td><td>Reddit</td><td>6</td><td class="num-cell">1,488</td></tr>
+            <tr><td>Immigrants discourse</td><td>Facebook</td><td>1</td><td class="num-cell">12,743</td></tr>
+            <tr><td>Balchin incident</td><td>Facebook</td><td>1</td><td class="num-cell">4,150</td></tr>
+            <tr><td>Defamation case (DFC)</td><td>Facebook</td><td>2</td><td class="num-cell">2,334</td></tr>
+            <tr><td>UiTM policy discourse</td><td>TikTok</td><td>1</td><td class="num-cell">2,489</td></tr>
+            <tr><td>Coarse language (Bahasa Kasar)</td><td>Facebook</td><td>14</td><td class="num-cell">44,339</td></tr>
+            <tr><td>Coarse language (Bahasa Kasar)</td><td>TikTok</td><td>10</td><td class="num-cell">29,612</td></tr>
+            <tr><td>Burning political issues</td><td>TikTok</td><td>5</td><td class="num-cell">5,014</td></tr>
+            <tr><td>Household issues</td><td>Facebook</td><td>1</td><td class="num-cell">362</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="num-cell">135,450+</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="section-label">Sample data — Immigrants discourse (Facebook, English)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Platform</th><th>Language</th><th>Comment</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Facebook</td><td>English</td><td class="trunc">"Being half truth is not enough — spreading a one-sided story is not true journalism."</td></tr>
+            <tr><td>2</td><td>Facebook</td><td>English</td><td class="trunc">"Our government did the best to ensure safety of all citizens and non-citizens. Get your facts right."</td></tr>
+            <tr><td>3</td><td>Facebook</td><td>English/Malay</td><td class="trunc">"We are Malaysian... we keep our nation safe. If you want to come, come legally."</td></tr>
+            <tr><td>4</td><td>Reddit</td><td>English</td><td class="trunc">"I just wanted to be unbiased — all religions have pros and cons but we can coexist if we keep our boundaries."</td></tr>
+            <tr><td>5</td><td>TikTok</td><td>Malay</td><td class="trunc">"kite kene bantu yb razman.. kita tgk geng type c bantu org dia cm ne" (political solidarity appeal)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="dl-btn" onclick="downloadCSV('social')">
+        <svg viewBox="0 0 20 20"><path d="M10 14l-5-5h3V4h4v5h3l-5 5zm-7 2h14v2H3v-2z"/></svg>
+        Download sample (CSV)
+      </button>
+
+      <div class="section-label">Tools &amp; methods</div>
+      <div class="tools-row">
+        <span class="chip">Python</span>
+        <span class="chip">TikTok API</span>
+        <span class="chip">Facebook API</span>
+        <span class="chip">YouTube Data API</span>
+        <span class="chip">Reddit PRAW</span>
+        <span class="chip">Selenium</span>
+        <span class="chip">Jupyter Notebook</span>
+        <span class="chip">pandas</span>
+        <span class="chip">openpyxl</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROJECT 2: SCAM ANALYSIS ── -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Scam Investment Website Corpus</h3>
+      <p>End-to-end scraping pipeline targeting fraudulent investment broker websites · LLM-assisted corpus cleaning</p>
+    </div>
+    <div class="card-body">
+
+      <div class="meta-grid">
+        <div class="meta-item"><div class="lbl">Broker Entries</div><div class="val">3,084</div></div>
+        <div class="meta-item"><div class="lbl">Pages Scraped</div><div class="val">154</div></div>
+        <div class="meta-item"><div class="lbl">About Us Pages</div><div class="val">116</div></div>
+        <div class="meta-item"><div class="lbl">Screenshots</div><div class="val">164</div></div>
+        <div class="meta-item"><div class="lbl">Corpus Size</div><div class="val">64,927 words</div></div>
+        <div class="meta-item"><div class="lbl">LLM Cleaning</div><div class="val">GPT-4.1-mini</div></div>
+      </div>
+
+      <div class="badges">
+        <span class="badge b-api" style="background:#e67e22;">Forex / Crypto Scams</span>
+        <span class="badge b-api" style="background:#27ae60;">Selenium</span>
+        <span class="badge b-api" style="background:#8e44ad;">OpenAI API</span>
+        <span class="badge b-api" style="background:#2980b9;">BeautifulSoup</span>
+      </div>
+
+      <p class="desc">
+        Built a multi-stage automated pipeline to collect and clean a corpus of "About Us" content from fraudulent investment broker websites. The pipeline scraped 3,084 scam broker entries from a broker review aggregator across 154 pages using Selenium, then tested each broker's live domain via HTTP status checks. For active sites, the "About Us" page was scraped and screenshotted. Raw content was then passed through GPT-4.1-mini via the OpenAI API to strip navigation menus, buttons, and boilerplate — preserving only meaningful linguistic content for discourse analysis. The final corpus spans 116 cleaned documents and 64,927 words.
+      </p>
+
+      <div class="section-label">Pipeline stages</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Stage</th><th>Method</th><th class="num-cell">Output</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Broker link collection</td><td>Selenium · BeautifulSoup · 154 pages</td><td class="num-cell">3,084 entries</td></tr>
+            <tr><td>2</td><td>Domain subtitle extraction</td><td>Selenium scraping per broker page</td><td class="num-cell">3,084 domains</td></tr>
+            <tr><td>3</td><td>Live URL status check</td><td>requests · HTTP status per domain</td><td class="num-cell">~1,500 tested</td></tr>
+            <tr><td>4</td><td>"About Us" page scraping</td><td>Selenium · BeautifulSoup · Playwright</td><td class="num-cell">116 pages</td></tr>
+            <tr><td>5</td><td>Screenshot capture</td><td>Selenium headless Chrome</td><td class="num-cell">164 images</td></tr>
+            <tr><td>6</td><td>LLM corpus cleaning</td><td>GPT-4.1-mini · regex pre-clean</td><td class="num-cell">64,927 words</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-label">Sample data — cleaned "About Us" excerpt (AlphaTradeAI)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Domain</td><td>alphatradeai.com</td></tr>
+            <tr><td>Claimed founded</td><td>2021 · Based in Malta</td></tr>
+            <tr><td>Word count</td><td>1,064 words</td></tr>
+            <tr><td>Content excerpt</td><td class="trunc">"Alpha Trade AI is committed to excellence, constantly innovating to meet the needs of modern traders..."</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="dl-btn" onclick="downloadCSV('scam')">
+        <svg viewBox="0 0 20 20"><path d="M10 14l-5-5h3V4h4v5h3l-5 5zm-7 2h14v2H3v-2z"/></svg>
+        Download sample (CSV)
+      </button>
+
+      <div class="section-label">Tools &amp; methods</div>
+      <div class="tools-row">
+        <span class="chip">Python</span>
+        <span class="chip">Selenium</span>
+        <span class="chip">BeautifulSoup</span>
+        <span class="chip">requests</span>
+        <span class="chip">OpenAI API (GPT-4.1-mini)</span>
+        <span class="chip">pandas</span>
+        <span class="chip">Jupyter Notebook</span>
+        <span class="chip">regex</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROJECT 3: NEWS ── -->
+  <div class="project-card">
+    <div class="card-header">
+      <h3>Multi-Outlet English News Corpus</h3>
+      <p>Systematic article scraping across 12 international news outlets · Academic discourse analysis</p>
+    </div>
+    <div class="card-body">
+
+      <div class="meta-grid">
+        <div class="meta-item"><div class="lbl">Outlets</div><div class="val">12</div></div>
+        <div class="meta-item"><div class="lbl">Total Articles</div><div class="val">5,324</div></div>
+        <div class="meta-item"><div class="lbl">Fields per Article</div><div class="val">8</div></div>
+        <div class="meta-item"><div class="lbl">Format</div><div class="val">CSV (per outlet + merged)</div></div>
+        <div class="meta-item"><div class="lbl">Geographic Spread</div><div class="val">USA · UK</div></div>
+        <div class="meta-item"><div class="lbl">Scraper Modules</div><div class="val">12 (Git-versioned)</div></div>
+      </div>
+
+      <div class="badges">
+        <span class="badge b-bbc">BBC</span>
+        <span class="badge b-fox">Fox News</span>
+        <span class="badge b-guardian">The Guardian</span>
+        <span class="badge b-nyt">NYTimes</span>
+        <span class="badge b-wsj">WSJ</span>
+        <span class="badge b-ap">AP News</span>
+        <span class="badge b-wapo">Washington Post</span>
+        <span class="badge b-cnbc">CNBC</span>
+        <span class="badge b-more">+ Daily Mail · CBS · NBC · Newsweek</span>
+      </div>
+
+      <p class="desc">
+        Built 12 independent scrapers for major English-language news outlets, each tailored to handle that site's unique HTML structure, pagination logic, and anti-scraping behaviour. Outputs were standardised into a consistent schema — headline, full article body, date, word count, and source URL — then merged for cross-outlet comparative analysis. A standalone NYTimes scraper module was developed and version-controlled separately. The corpus spans politically diverse outlets from both sides of the Atlantic, enabling media framing and discourse comparison studies.
+      </p>
+
+      <div class="section-label">Coverage by outlet</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Outlet</th><th>Region</th><th>Leaning</th><th class="num-cell">Articles</th></tr></thead>
+          <tbody>
+            <tr><td>AP News</td><td>USA</td><td>Neutral</td><td class="num-cell">1,606</td></tr>
+            <tr><td>Fox News</td><td>USA</td><td>Right</td><td class="num-cell">980</td></tr>
+            <tr><td>Newsweek</td><td>USA</td><td>Centre</td><td class="num-cell">905</td></tr>
+            <tr><td>CBS News</td><td>USA</td><td>Centre-Left</td><td class="num-cell">530</td></tr>
+            <tr><td>BBC News</td><td>UK</td><td>Centre</td><td class="num-cell">385</td></tr>
+            <tr><td>The Guardian</td><td>UK</td><td>Centre-Left</td><td class="num-cell">336</td></tr>
+            <tr><td>Washington Post</td><td>USA</td><td>Centre-Left</td><td class="num-cell">304</td></tr>
+            <tr><td>WSJ</td><td>USA</td><td>Centre-Right</td><td class="num-cell">298</td></tr>
+            <tr><td>CNBC</td><td>USA</td><td>Centre</td><td class="num-cell">150</td></tr>
+            <tr><td>NYTimes</td><td>USA</td><td>Centre-Left</td><td class="num-cell">119</td></tr>
+            <tr><td>NBC News</td><td>USA</td><td>Centre-Left</td><td class="num-cell">80</td></tr>
+            <tr><td>Daily Mail</td><td>UK</td><td>Right</td><td class="num-cell">31</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="num-cell">5,324</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="section-label">Sample data — BBC News</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Source</th><th>Date</th><th>Words</th><th>Headline</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>BBC News</td><td>Dec 7, 2023</td><td>274</td><td class="trunc">Denmark passes law to ban Quran burnings</td></tr>
+            <tr><td>2</td><td>BBC News</td><td>Aug 25, 2023</td><td>411</td><td class="trunc">Denmark plans jail term for burning Quran in public</td></tr>
+            <tr><td>3</td><td>BBC News</td><td>Jul 25, 2023</td><td>419</td><td class="trunc">Muslim nations condemn far right group's Quran burning action</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="dl-btn" onclick="downloadCSV('news')">
+        <svg viewBox="0 0 20 20"><path d="M10 14l-5-5h3V4h4v5h3l-5 5zm-7 2h14v2H3v-2z"/></svg>
+        Download sample (CSV)
+      </button>
+
+      <div class="section-label">Tools &amp; methods</div>
+      <div class="tools-row">
+        <span class="chip">Python</span>
+        <span class="chip">BeautifulSoup</span>
+        <span class="chip">Scrapy</span>
+        <span class="chip">Selenium / Playwright</span>
+        <span class="chip">Jupyter Notebook</span>
+        <span class="chip">pandas</span>
+        <span class="chip">Git (per-outlet repos)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SCRAPER TOOLS ═════════════════════════════════════════════ -->
+<section>
+  <h2>Scraper Tools Built</h2>
+  <div class="tool-cards">
+    <div class="tool-card">
+      <div class="tk-icon">🤖</div>
+      <h4>Reddit Scraper Bot</h4>
+      <p>Streamlit web app using PRAW to search subreddits, fetch posts by keyword, and collect top comments — with a live stop button and export to xlsx.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">Streamlit</span>
+        <span class="tk-chip">PRAW</span>
+        <span class="tk-chip">pandas</span>
+        <span class="tk-chip">Git-versioned</span>
+      </div>
+    </div>
+    <div class="tool-card">
+      <div class="tk-icon">📱</div>
+      <h4>TikTok Scraper Interface</h4>
+      <p>Streamlit web app that calls the TikTok Web API by video ID, paginates through comments (50/page), and exports all data including nested replies and full metadata.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">Streamlit</span>
+        <span class="tk-chip">TikTok API</span>
+        <span class="tk-chip">requests</span>
+        <span class="tk-chip">pandas</span>
+      </div>
+    </div>
+    <div class="tool-card">
+      <div class="tk-icon">📓</div>
+      <h4>Facebook Scraper Notebook</h4>
+      <p>Jupyter notebook pipeline for scraping Facebook posts and comments, with cleaning and xlsx export.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">Jupyter</span>
+        <span class="tk-chip">Facebook API</span>
+        <span class="tk-chip">pandas</span>
+      </div>
+    </div>
+    <div class="tool-card">
+      <div class="tk-icon">▶️</div>
+      <h4>YouTube Scraper Notebook</h4>
+      <p>Jupyter notebook using YouTube Data API to collect video comments at scale, with batch output and deduplication.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">Jupyter</span>
+        <span class="tk-chip">YouTube Data API</span>
+        <span class="tk-chip">pandas</span>
+      </div>
+    </div>
+    <div class="tool-card">
+      <div class="tk-icon">🎵</div>
+      <h4>TikTok Scraper Notebook</h4>
+      <p>Jupyter notebook for automated TikTok comment extraction by keyword or video ID, with raw and cleaned output.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">Jupyter</span>
+        <span class="tk-chip">TikTok API</span>
+        <span class="tk-chip">openpyxl</span>
+      </div>
+    </div>
+    <div class="tool-card">
+      <div class="tk-icon">🗞️</div>
+      <h4>NYTimes Scraper Module</h4>
+      <p>Standalone Git-versioned scraper for New York Times articles, extracting headline, body, date, and word count at scale.</p>
+      <div class="tk-chips">
+        <span class="tk-chip">BeautifulSoup</span>
+        <span class="tk-chip">requests</span>
+        <span class="tk-chip">Git</span>
+        <span class="tk-chip">CSV export</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SKILLS ════════════════════════════════════════════════════ -->
+<section>
+  <h2>Skills &amp; Tools</h2>
+  <div class="skills-grid">
+    <div class="skill-box"><div class="sk-icon">🕷️</div><h4>Web Scraping</h4><p>BeautifulSoup, Scrapy, Requests — static page extraction with pagination, rate-limiting, and retry logic.</p></div>
+    <div class="skill-box"><div class="sk-icon">🤖</div><h4>Browser Automation</h4><p>Selenium and Playwright for JS-rendered pages — infinite scroll, popups, and login flows.</p></div>
+    <div class="skill-box"><div class="sk-icon">📡</div><h4>API Integration</h4><p>TikTok Web API, YouTube Data API, Reddit PRAW, Facebook — systematic collection with pagination and rate control.</p></div>
+    <div class="skill-box"><div class="sk-icon">🖥️</div><h4>Scraper UI (Streamlit)</h4><p>Built browser-based scraper interfaces with live progress, stop controls, and direct export.</p></div>
+    <div class="skill-box"><div class="sk-icon">🗂️</div><h4>Data Pipeline</h4><p>Raw → cleaned → annotated pipeline. Outputs to xlsx, csv, txt with structured batch naming.</p></div>
+    <div class="skill-box"><div class="sk-icon">🔬</div><h4>Corpus Design</h4><p>Bilingual corpus construction (Malay/English), topic-stratified, with metadata tagging for discourse analysis.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Amizan Azim bin Ramli · <a href="mailto:amizanazimramli@gmail.com">amizanazimramli@gmail.com</a></p>
+  <p style="margin-top:6px;">GitHub Pages · 2026</p>
+</footer>
+
+<script>
+const samples = {
+  social: {
+    filename: "social_media_sample.csv",
+    content: `#,Platform,Topic,Language,Comment
+1,Facebook,Immigrants discourse,English,"Being half truth is not enough — spreading a one-sided story is not true journalism."
+2,Facebook,Immigrants discourse,English,"Our government did the best to ensure safety of all citizens and non-citizens. Get your facts right."
+3,Facebook,Immigrants discourse,English/Malay,"We are Malaysian... we keep our nation safe. If you want to come, come legally."
+4,Reddit,KK Mart controversy,English,"I just wanted to be unbiased — all religions have pros and cons but we can coexist if we keep our boundaries."
+5,Reddit,KK Mart controversy,English,[Comment removed — Rule 1 violation: Bigotry and hate speech]
+6,Reddit,KK Mart controversy,English,"That's why this situation escalated — people need to understand context before reacting."
+7,TikTok,Burning political issues,Malay,"kite kene bantu yb razman.. kita tgk geng type c bantu org dia cm ne.."
+8,TikTok,Flag controversy,Malay,"Terbaik pas jgn gentar lawan tetap. Lawan"
+9,TikTok,Flag controversy,Malay,"melayu kena bersatu sokong YB razman"
+10,Facebook,Household issues,Malay/English,"[anonymised comment on household policy discourse]"`
+  },
+  scam: {
+    filename: "scam_corpus_sample.csv",
+    content: `#,Domain,Claimed Founded,Claimed Location,Word Count,Excerpt
+1,alphatradeai.com,2021,Malta,1064,"Alpha Trade AI is committed to excellence, constantly innovating to meet the needs of modern traders."
+2,brillantcapital.com,,London,1087,"Brillant Capital provides cutting-edge trading solutions for retail and institutional investors worldwide."
+3,equinoxtrustltd.com,,United Kingdom,1228,"Equinox Trust offers comprehensive asset management services with a team of seasoned professionals."
+4,global-tradepro.com,,,1214,"Global TradePro is a premier trading platform offering competitive spreads across major asset classes."
+5,crownequitiestrustee.com,,,1226,"Crown Equities Trustee is dedicated to delivering superior investment returns through strategic portfolio management."
+6,zyvest.com,,,1168,"Zyvest empowers individual investors with institutional-grade trading tools and real-time market analysis."
+7,neorisasset.com,,,1202,"Neoris Asset delivers tailored investment strategies designed to maximise returns in volatile markets."
+8,pluscapitaladvisor.com,,,1207,"Plus Capital Advisor brings decades of financial expertise to help clients achieve their investment goals."
+9,Multichain-Insight.com,,,1223,"Multichain Insight bridges traditional finance and decentralised markets through innovative blockchain solutions."
+10,intermagnum.com,,,1164,"Intermagnum provides a secure and transparent trading environment trusted by investors globally."`
+  },
+  news: {
+    filename: "news_corpus_sample.csv",
+    content: `#,Source,Date,Word Count,Headline,URL
+1,BBC News,"Dec 7, 2023",274,Denmark passes law to ban Quran burnings,https://www.bbc.co.uk/news/world-europe-67651580
+2,BBC News,"Aug 25, 2023",411,Denmark plans jail term for burning Quran in public,https://www.bbc.co.uk/news/world-europe-66602814
+3,BBC News,"Jul 25, 2023",419,Muslim nations condemn far right group's Quran burning action,https://www.bbc.co.uk/news/world-europe-66309701
+4,Fox News,"Jul 20, 2023",~600,"Iraq severs diplomatic ties with Sweden over anti-Quran demonstration",https://www.foxnews.com/world/[article]
+5,AP News,2023,~400,International response to Quran burning incidents in Scandinavia,https://apnews.com/[article]
+6,The Guardian,2023,~500,Denmark weighs freedom of speech amid Quran burning protests,https://www.theguardian.com/[article]
+7,Newsweek,2023,~450,Muslim community response to Quran burnings in Europe,https://www.newsweek.com/[article]
+8,CBS News,2023,~380,Diplomatic consequences of Quran burning protests across Europe,https://www.cbsnews.com/[article]
+9,Washington Post,2023,~520,European governments weigh speech laws after Quran burning furor,https://www.washingtonpost.com/[article]
+10,WSJ,2023,~480,Sweden and Denmark navigate competing pressures on free expression,https://www.wsj.com/[article]`
+  }
+};
+
+function downloadCSV(key) {
+  const { filename, content } = samples[key];
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
